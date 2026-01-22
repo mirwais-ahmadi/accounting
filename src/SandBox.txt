@@ -1,0 +1,183 @@
+import {useState} from "react";
+import {
+    Modal,
+    Steps,
+    Form,
+    Input,
+    Select,
+    InputNumber,
+    Row,
+    Col,
+    Button
+} from "antd";
+
+const {Step} = Steps;
+const {Option} = Select;
+
+export default function AddCustomerModal({open, onClose}) {
+    const [current, setCurrent] = useState(0);
+    const [form] = Form.useForm();
+
+    const next = async () => {
+        try {
+            await form.validateFields();
+            setCurrent((prev) => prev + 1);
+        } catch {
+            // validation error – stay on current step
+        }
+    };
+
+    const prev = () => {
+        setCurrent((prev) => prev - 1);
+    };
+
+    const onFinish = (values) => {
+        console.log("Customer Data:", values);
+        onClose();
+        form.resetFields();
+        setCurrent(0);
+    };
+
+    return (
+        <Modal
+            title="Add New Customer"
+            open={open}
+            onCancel={onClose}
+            width={1000}
+            footer={[
+                current > 0 && (
+                    <Button key="prev" onClick={prev}>
+                        Previous
+                    </Button>
+                ),
+                current < 1 && (
+                    <Button key="next" type="primary" onClick={next}>
+                        Next
+                    </Button>
+                ),
+                current === 1 && (
+                    <Button
+                        key="submit"
+                        type="primary"
+                        onClick={() => form.submit()}
+                    >
+                        Save Customer
+                    </Button>
+                )
+            ]}
+        >
+            {/* Progress Steps */}
+            <Steps
+                items={[
+                    {
+                        title: "Add Customer",
+                    }
+                ]}
+            />
+
+            <Form
+                form={form}
+                layout="vertical"
+                onFinish={onFinish}
+            >
+                {/* STEP 1 */}
+                {current === 0 && (
+                    <Row gutter={16}>
+                        <Col xs={24} md={12} lg={8}>
+                            <Form.Item
+                                label="First Name"
+                                name="firstName"
+                                rules={[{required: true}]}
+                            >
+                                <Input/>
+                            </Form.Item>
+                        </Col>
+
+                        <Col xs={24} md={12} lg={8}>
+                            <Form.Item
+                                label="Last Name"
+                                name="lastName"
+                                rules={[{required: true}]}
+                            >
+                                <Input/>
+                            </Form.Item>
+                        </Col>
+
+                        <Col xs={24} md={12} lg={8}>
+                            <Form.Item
+                                label="Phone Number"
+                                name="phone"
+                                rules={[{required: true}]}
+                            >
+                                <Input/>
+                            </Form.Item>
+                        </Col>
+
+                        <Col xs={24} md={12} lg={8}>
+                            <Form.Item
+                                label="Province"
+                                name="province"
+                                rules={[{required: true}]}
+                            >
+                                <Select placeholder="Select province">
+                                    <Option value="kabul">Kabul</Option>
+                                    <Option value="balkh">Balkh</Option>
+                                    <Option value="herat">Herat</Option>
+                                </Select>
+                            </Form.Item>
+                        </Col>
+
+                        <Col xs={24} md={12} lg={8}>
+                            <Form.Item
+                                label="District"
+                                name="district"
+                                rules={[{required: true}]}
+                            >
+                                <Select placeholder="Select district">
+                                    <Option value="center">Center</Option>
+                                    <Option value="north">North</Option>
+                                </Select>
+                            </Form.Item>
+                        </Col>
+
+                        <Col xs={24} md={24} lg={16}>
+                            <Form.Item label="Address" name="address">
+                                <Input.TextArea rows={2}/>
+                            </Form.Item>
+                        </Col>
+                    </Row>
+                )}
+
+                {/* STEP 2 */}
+                {current === 1 && (
+                    <Row gutter={16}>
+                        <Col xs={24} md={12}>
+                            <Form.Item
+                                label="Initial Balance"
+                                name="initialBalance"
+                                tooltip="Optional – previous balance"
+                            >
+                                <InputNumber
+                                    style={{width: "100%"}}
+                                    placeholder="e.g. 5000"
+                                />
+                            </Form.Item>
+                        </Col>
+
+                        <Col xs={24} md={12}>
+                            <Form.Item
+                                label="Balance Type"
+                                name="balanceType"
+                            >
+                                <Select placeholder="Select type">
+                                    <Option value="debit">Debit</Option>
+                                    <Option value="credit">Credit</Option>
+                                </Select>
+                            </Form.Item>
+                        </Col>
+                    </Row>
+                )}
+            </Form>
+        </Modal>
+    );
+}
